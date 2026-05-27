@@ -1,47 +1,46 @@
 # Lottery Ticket Generator CLI
 
-Generador de boletas de lotería único, offline y configurable vía CLI, escrito en **Rust**.
+Offline, configurable lottery ticket generator via CLI, written in **Rust**.
 
-## Arquitectura
+## Architecture
 
 ```
 CLI (clap)
- ├── LotteryEngine   — Generación única vía Fisher-Yates shuffle (con múltiples números por boleta)
- ├── PackageEngine   — Agrupación en paquetes con distribución round-robin
- ├── TemplateEngine  — Render HTML con Tera
- ├── PDF Engine      — Generación PDF via carbonpdf (Chromium Headless)
- └── ExportEngine    — Exportación CSV / JSON
+ ├── LotteryEngine   — Unique number generation via Fisher-Yates shuffle
+ ├── PackageEngine   — Package grouping with round-robin distribution
+ ├── TemplateEngine  — HTML rendering with Tera
+ ├── PDF Engine      — PDF generation via carbonpdf (Chromium Headless)
+ └── ExportEngine    — CSV / JSON export
 ```
 
 ## Stack
 
-| Capa            | Tecnología         |
-| --------------- | ------------------ |
-| Lenguaje        | Rust (edition 2024)|
-| CLI             | clap (derive)      |
-| Templates HTML  | tera               |
-| PDF             | carbonpdf + Chrome |
-| Config          | TOML               |
-| Serialización   | serde / serde_json |
-| CSV             | csv crate          |
-| UUIDs           | uuid v4            |
-| Random          | rand + thread_rng  |
+| Layer            | Technology          |
+| ---------------- | ------------------- |
+| Language         | Rust (edition 2024) |
+| CLI              | clap (derive)       |
+| HTML Templates   | tera                |
+| PDF              | carbonpdf + Chrome  |
+| Config           | TOML                |
+| Serialization    | serde / serde_json  |
+| CSV              | csv crate           |
+| Random           | rand + thread_rng   |
 
-## Uso
+## Usage
 
 ```bash
-# Generar boletas desde una configuración
+# Generate tickets from a config file
 cargo run -- generate ./configs/lottery.toml
 
-# Validar configuración sin generar
+# Validate config without generating
 cargo run -- validate ./configs/lottery.toml
 ```
 
-## Configuración
+## Configuration
 
-Todo se define en un solo archivo TOML. **Solo 3 campos son obligatorios** (`from`, `to`, `numbers_per_ticket`) — todo lo demás tiene defaults o se auto-deriva.
+Everything lives in a single TOML file. **Only 3 fields are required** (`from`, `to`, `numbers_per_ticket`) — everything else has sensible defaults or is auto-derived.
 
-### Mínimo necesario
+### Minimum required
 
 ```toml
 [lottery]
@@ -50,62 +49,62 @@ to = 50
 numbers_per_ticket = 5
 ```
 
-Esto solo genera 10 boletas (50 ÷ 5) con 5 números cada una, exporta CSV + JSON + PDF a `./output`, template classic, print letter.
+This generates 10 tickets (50 ÷ 5) with 5 numbers each, exports CSV + JSON + PDF to `./output`, uses classic template, letter paper.
 
-### Parámetros completos
+### Full reference
 
 ```toml
 [lottery]
-from = 1                       # Requerido — inicio del rango numérico
-to = 50                        # Requerido — fin del rango
-numbers_per_ticket = 5         # Requerido — cuántos números por boleta
-count = 10                     # Opcional — default: auto-derivado del rango
-padding = 2                    # Opcional — default: dígitos de `to`
+from = 1                       # Required — range start
+to = 50                        # Required — range end
+numbers_per_ticket = 5         # Required — numbers per ticket
+count = 10                     # Optional — default: auto-derived from range
+padding = 2                    # Optional — default: digits of `to`
 
 [packages]
-count = 5                      # Opcional — si se omite, flat distribution
-tickets_per_package = 2        # Requerido si [packages] existe
+count = 5                      # Optional — omit for flat distribution
+tickets_per_package = 2        # Required if [packages] exists
 
 [template]
-file = "./src/templates/classic.html"   # Opcional — default: ./src/templates/classic.html
+file = "./src/templates/classic.html"   # Optional — default: ./src/templates/classic.html
 
 [print]
-page_size = "letter"           # Opcional — default: "letter"
-columns = 4                    # Opcional — default: 4
-rows = 5                       # Opcional — default: 5
-margin = 10                    # Opcional — default: 10
-gap = 5                        # Opcional — default: 5
+page_size = "letter"           # Optional — default: "letter"
+columns = 4                    # Optional — default: 4
+rows = 5                       # Optional — default: 5
+margin = 10                    # Optional — default: 10
+gap = 5                        # Optional — default: 5
 
 [output]
-csv = true                     # Opcional — default: true
-json = true                    # Opcional — default: true
-pdf = true                     # Opcional — default: true
-directory = "./output"         # Opcional — default: "./output"
+csv = true                     # Optional — default: true
+json = true                    # Optional — default: true
+pdf = true                     # Optional — default: true
+directory = "./output"         # Optional — default: "./output"
 ```
 
-### Resolución automática de `count`
+### Automatic `count` resolution
 
-El sistema determina la cantidad de boletas en este orden:
+The system determines the ticket count in this order:
 
-1. `lottery.count` si está definido
-2. `packages.count × tickets_per_package` si existe `[packages]`
-3. **Auto-derivado del rango**: `(to - from + 1) / numbers_per_ticket`
+1. `lottery.count` if explicitly set
+2. `packages.count × tickets_per_package` if `[packages]` is defined
+3. **Auto-derived from range**: `(to - from + 1) / numbers_per_ticket`
 
-Así que `from=1, to=500, numbers_per_ticket=5` genera automáticamente 100 boletas usando todo el rango.
+So `from=1, to=500, numbers_per_ticket=5` auto-generates 100 tickets using the full range.
 
-### Múltiples números por boleta
+### Multiple numbers per ticket
 
-Con `numbers_per_ticket = 5`, cada boleta tiene 5 números únicos. Todos los números son únicos entre sí en toda la generación (sin repeticiones).
+With `numbers_per_ticket = 5`, each ticket has 5 unique numbers. All numbers are globally unique across the entire generation (no repetitions).
 
 ```
-Boleta 1:  01 · 14 · 23 · 37 · 42
-Boleta 2:  02 · 07 · 12 · 17 · 33
+Ticket 1:  01 · 14 · 23 · 37 · 42
+Ticket 2:  02 · 07 · 12 · 17 · 33
 ...
 ```
 
-### Sin paquetes (config mínima)
+### Without packages (minimal config)
 
-Si omitís `[packages]`, las boletas se generan planas (todas en PKG-001). Esto permite configuraciones mínimas:
+Omit `[packages]` for flat distribution (all tickets in PKG-001):
 
 ```toml
 [lottery]
@@ -115,9 +114,9 @@ count = 10
 numbers_per_ticket = 2
 ```
 
-### Count derivado de packages
+### Count derived from packages
 
-Si omitís `lottery.count` pero definís `[packages]`, el total se calcula automáticamente:
+If `lottery.count` is omitted but `[packages]` is defined, the total is auto-calculated:
 
 ```toml
 [lottery]
@@ -127,39 +126,39 @@ numbers_per_ticket = 5
 
 [packages]
 count = 10
-tickets_per_package = 10       # → 100 boletas × 5 números = 500 únicos
+tickets_per_package = 10       # → 100 tickets × 5 numbers = 500 unique
 ```
 
-## Comandos
+## Commands
 
 ### `generate`
 
-Ejecuta el pipeline completo:
+Runs the full pipeline:
 
-1. Carga y valida la configuración
-2. Genera números únicos usando **Fisher-Yates shuffle** (O(n), sin loops infinitos)
-3. Agrupa de a `numbers_per_ticket` por boleta
-4. Asigna UUID v4 a cada boleta
-5. Agrupa en paquetes (PKG-001, PKG-002, …) si está configurado
-6. Renderiza cada boleta con el template HTML/CSS
-7. Exporta CSV, JSON y/o PDF según lo configurado
+1. Loads and validates configuration
+2. Generates unique numbers via **Fisher-Yates shuffle** (O(n), no infinite loops)
+3. Groups into chunks of `numbers_per_ticket`
+4. Assigns sequential ticket IDs
+5. Groups into packages (PKG-001, PKG-002, …) if configured
+6. Renders each ticket with HTML/CSS template
+7. Exports CSV, JSON, and/or PDF as configured
 
 ### `validate`
 
-Valida la configuración sin generar nada:
+Validates the configuration without generating anything:
 
-- Rango vs cantidad total de números necesarios
-- Coherencia entre count y packages
-- Existencia del template
-- Creación del directorio de salida
+- Range vs total number of required numbers
+- Consistency between count and packages
+- Template file existence
+- Output directory creation
 
-## Formatos de exportación
+## Export formats
 
 ### CSV
 
 ```csv
 ticket_id,number_1,number_2,number_3,number_4,number_5,package
-uuid-abc,01,14,23,37,42,PKG-001
+001,01,14,23,37,42,PKG-001
 ```
 
 ### JSON
@@ -167,14 +166,14 @@ uuid-abc,01,14,23,37,42,PKG-001
 ```json
 [
   {
-    "ticket_id": "uuid-abc",
+    "ticket_id": "001",
     "lottery_numbers": ["01", "14", "23", "37", "42"],
     "package": "PKG-001"
   }
 ]
 ```
 
-## Flujo de ejecución
+## Execution flow
 
 ```
 Load Config → Generate Numbers → Shuffle (Fisher-Yates)
@@ -182,14 +181,12 @@ Load Config → Generate Numbers → Shuffle (Fisher-Yates)
   → Render Templates → Generate PDFs → Export Files
 ```
 
-## Estructura del proyecto
+## Project structure
 
 ```
 LotteryGenerate/
 ├── configs/
-│   ├── lottery.toml
-│   ├── minimal.toml
-│   └── derived.toml
+│   └── lottery.toml
 ├── src/
 │   ├── main.rs
 │   ├── config.rs
@@ -208,16 +205,16 @@ LotteryGenerate/
 
 ## Roadmap
 
-| Fase | Features |
-|------|----------|
-| **MVP** | CLI, generación, paquetes, CSV, JSON, PDF básico ✅ |
-| **Fase 2** | Templates avanzados, layouts de impresión, QR/barcodes |
-| **Fase 3** | TUI (ratatui), previews, themes |
-| **Fase 4** | Editor visual, automatización avanzada, impresión industrial |
+| Phase | Features |
+|-------|----------|
+| **MVP** | CLI, generation, packages, CSV, JSON, basic PDF ✅ |
+| **Phase 2** | Advanced templates, print layouts, QR/barcodes |
+| **Phase 3** | TUI (ratatui), previews, themes |
+| **Phase 4** | Visual editor, advanced automation, industrial printing |
 
-## Principios de diseño
+## Design principles
 
-- **Sin random-looping**: se genera el rango completo y se hace shuffle — garantiza unicidad sin degradación cerca del límite.
-- **PDFs bajo demanda**: no se almacenan permanentemente, solo datos + templates.
-- **HTML/CSS como estándar visual**: todo el render se basa en HTML+CSS, no en dibujo manual de PDF.
-- **100% offline**: no requiere conexión a internet para funcionar.
+- **No random-looping**: generate the full range and shuffle — guarantees uniqueness without degradation near the limit.
+- **PDFs on demand**: no permanent storage, only data + templates.
+- **HTML/CSS as visual standard**: all rendering is based on HTML+CSS, not manual PDF drawing.
+- **100% offline**: does not require an internet connection to run.

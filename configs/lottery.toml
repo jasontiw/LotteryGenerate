@@ -1,6 +1,7 @@
-# ─── Mínimo activo ──────────────────────────────────────────
-# Solo from, to, numbers_per_ticket son obligatorios.
-# count se auto-deriva del rango. Todo lo demás tiene defaults.
+# ─── Active config ──────────────────────────────────────────
+# Only from, to, numbers_per_ticket are required.
+# count is auto-derived from the range. Everything else has defaults.
+
 [lottery]
 from = 0
 to = 999
@@ -16,12 +17,12 @@ rows = 5
 [template]
 file = "./src/templates/classic.html"
 
-# ─── Opcionales (descomentar para usar) ─────────────────────
+# ─── Optional (uncomment to use) ──────────────────────────
 #
-# padding = 2                  # default: dígitos de 	o
-# count = 10                   # default: auto-derivado del rango
+# padding = 2                  # default: digits of `to`
+# count = 10                   # default: auto-derived from range
 #
-# tickets_per_package = 2      # default: deriva de total / packages.count
+# tickets_per_package = 2      # default: derived from total / packages.count
 #
 # [template]
 # file = "./src/templates/classic.html"
