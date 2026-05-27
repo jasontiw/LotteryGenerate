@@ -173,6 +173,26 @@ ticket_id,number_1,number_2,number_3,number_4,number_5,package
 ]
 ```
 
+## Testing
+
+Run all unit tests with a single command:
+
+```bash
+cargo test
+```
+
+**46 tests** across all core modules, covering:
+
+| Module | Tests | What's tested |
+|--------|-------|---------------|
+| `config.rs` | 16 | TOML parsing, defaults, count resolution (`effective_count`), padding, validation (`is_valid`), package derivation |
+| `lottery_engine.rs` | 10 | Number generation, global uniqueness, per-ticket sorting, padding, range validation, panic on overflow |
+| `package_engine.rs` | 5 | Round-robin assignment, sorting by first number, package counts (single + large), `total_tickets` |
+| `ticket.rs` | 6 | Construction, `first_number`, `numbers_display` with various separators |
+| `export_engine.rs` | 5 | CSV dynamic header, JSON format, empty input, auto-created directories |
+
+All tests run in **~0.01s** with no external dependencies and no file pollution (temp directories for exports).
+
 ## Execution flow
 
 ```

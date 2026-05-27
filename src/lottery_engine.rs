@@ -71,3 +71,111 @@ impl fmt::Display for LotteryEngine {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_generate_correct_count() {
+        let engine = LotteryEngine::new(1, 50, 5, 6, 2);
+        let tickets = engine.generate();
+        assert_eq!(tickets.len(), 5);
+    }
+
+    #[test]
+    fn test_generate_correct_numbers_per_ticket() {
+        let engine = LotteryEngine::new(1, 30, 5, 6, 2);
+        let tickets = engine.generate();
+        for ticket in &tickets {
+            assert_eq!(ticket.len(), 6, "Each ticket must have 6 numbers");
+        }
+    }
+
+    #[test]
+    fn test_generate_all_unique() {
+        let engine = LotteryEngine::new(1, 100, 10, 5, 2);
+        let tickets = engine.generate();
+
+        // Collect all numbers in one big set
+        let total_numbers: Vec<&String> = tickets.iter().flatten().collect();
+        let unique: std::collections::HashSet<&String> = total_numbers.iter().copied().collect();
+        assert_eq!(unique.len(), total_numbers.len(), "All numbers must be unique across all tickets");
+    }
+
+    #[test]
+    fn test_generate_each_ticket_sorted() {
+        let engine = LotteryEngine::new(1, 50, 5, 4, 2);
+        let tickets = engine.generate();
+        for ticket in &tickets {
+            let mut sorted = ticket.clone();
+            sorted.sort();
+            assert_eq!(ticket, &sorted, "Each ticket's numbers must be sorted ascending");
+        }
+    }
+
+    #[test]
+    fn test_generate_padding() {
+        let engine = LotteryEngine::new(1, 9, 3, 3, 3);
+        let tickets = engine.generate();
+        for ticket in &tickets {
+            for num in ticket {
+                assert_eq!(num.len(), 3, "Each number must be 3-digit padded");
+            }
+        }
+    }
+
+    #[test]
+    fn test_generate_no_padding() {
+        let engine = LotteryEngine::new(1, 9, 3, 3, 1);
+        let tickets = engine.generate();
+        for ticket in &tickets {
+            for num in ticket {
+                assert_eq!(num.len(), 1, "Numbers should not be padded");
+            }
+        }
+    }
+
+    #[test]
+    fn test_generate_large_range() {
+        let engine = LotteryEngine::new(0, 999, 200, 5, 3);
+        let tickets = engine.generate();
+        assert_eq!(tickets.len(), 200);
+        assert_eq!(tickets[0].len(), 5);
+    }
+
+    #[test]
+    fn test_generate_single_ticket() {
+        let engine = LotteryEngine::new(1, 6, 1, 6, 1);
+        let tickets = engine.generate();
+        assert_eq!(tickets.len(), 1);
+        assert_eq!(tickets[0].len(), 6);
+    }
+
+    #[test]
+    fn test_generate_numbers_in_range() {
+        let engine = LotteryEngine::new(10, 20, 5, 2, 2);
+        let tickets = engine.generate();
+        for ticket in &tickets {
+            for num in ticket {
+                let val: u32 = num.parse().expect("Should be a number");
+                assert!((10..=20).contains(&val), "Number {} should be in range 10..=20", val);
+            }
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "exceeds available range")]
+    fn test_generate_not_enough_numbers() {
+        let _engine = LotteryEngine::new(1, 5, 10, 5, 2); // need 50, have 5
+    }
+
+    #[test]
+    fn test_display() {
+        let engine = LotteryEngine::new(1, 50, 5, 6, 2);
+        let s = format!("{}", engine);
+        assert!(s.contains("1->50"));
+        assert!(s.contains("tickets: 5"));
+        assert!(s.contains("numbers_per_ticket: 6"));
+    }
+}

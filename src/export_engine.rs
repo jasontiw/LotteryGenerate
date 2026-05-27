@@ -84,3 +84,108 @@ impl ExportEngine {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ticket::Ticket;
+
+
+    fn make_tickets() -> Vec<Ticket> {
+        vec![
+            Ticket::new(
+                vec!["01".to_string(), "14".to_string(), "23".to_string()],
+                "PKG-001".to_string(),
+                "001".to_string(),
+            ),
+            Ticket::new(
+                vec!["02".to_string(), "07".to_string(), "33".to_string()],
+                "PKG-001".to_string(),
+                "002".to_string(),
+            ),
+            Ticket::new(
+                vec!["05".to_string(), "12".to_string(), "42".to_string()],
+                "PKG-002".to_string(),
+                "003".to_string(),
+            ),
+        ]
+    }
+
+    #[test]
+    fn test_export_csv_format() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let engine = ExportEngine::new(&dir.path().join("out"));
+        let tickets = make_tickets();
+        engine.export_csv(&tickets).expect("CSV export");
+
+        let csv_path = dir.path().join("out").join("tickets.csv");
+        assert!(csv_path.exists(), "CSV file should exist");
+
+        let content = std::fs::read_to_string(csv_path).expect("read CSV");
+        assert!(content.contains("ticket_id,number_1,number_2,number_3,package"), "Header");
+        assert!(content.contains("001,01,14,23,PKG-001"), "Ticket 001");
+        assert!(content.contains("002,02,07,33,PKG-001"), "Ticket 002");
+        assert!(content.contains("003,05,12,42,PKG-002"), "Ticket 003");
+    }
+
+    #[test]
+    fn test_export_csv_dynamic_header() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let engine = ExportEngine::new(&dir.path().join("out"));
+
+        // Tickets with 2 numbers
+        let tickets = vec![
+            Ticket::new(
+                vec!["01".to_string(), "02".to_string()],
+                "PKG-001".to_string(),
+                "001".to_string(),
+            ),
+        ];
+        engine.export_csv(&tickets).expect("CSV export");
+        let csv_path = dir.path().join("out").join("tickets.csv");
+        let content = std::fs::read_to_string(csv_path).expect("read CSV");
+        assert!(content.contains("number_1,number_2"), "Should have 2 number columns");
+        assert!(!content.contains("number_3"), "Should NOT have number_3");
+    }
+
+    #[test]
+    fn test_export_json_format() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let engine = ExportEngine::new(&dir.path().join("out"));
+        let tickets = make_tickets();
+        engine.export_json(&tickets).expect("JSON export");
+
+        let json_path = dir.path().join("out").join("tickets.json");
+        assert!(json_path.exists(), "JSON file should exist");
+
+        let content = std::fs::read_to_string(json_path).expect("read JSON");
+        let parsed: Vec<ExportTicket> = serde_json::from_str(&content).expect("valid JSON");
+        assert_eq!(parsed.len(), 3);
+        assert_eq!(parsed[0].ticket_id, "001");
+        assert_eq!(parsed[0].lottery_numbers, vec!["01", "14", "23"]);
+        assert_eq!(parsed[0].package, "PKG-001");
+        assert_eq!(parsed[2].package, "PKG-002");
+    }
+
+    #[test]
+    fn test_export_json_empty() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let engine = ExportEngine::new(&dir.path().join("out"));
+        engine.export_json(&[]).expect("JSON export empty");
+
+        let json_path = dir.path().join("out").join("tickets.json");
+        let content = std::fs::read_to_string(json_path).expect("read JSON");
+        assert_eq!(content.trim(), "[]", "Empty array for no tickets");
+    }
+
+    #[test]
+    fn test_export_creates_directory() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let nested = dir.path().join("deeply").join("nested").join("out");
+        assert!(!nested.exists(), "Dir should not exist yet");
+        let engine = ExportEngine::new(&nested);
+        let tickets = make_tickets();
+        engine.export_csv(&tickets).expect("CSV export creates dir");
+        assert!(nested.exists(), "Should create nested directory");
+    }
+}
