@@ -2,6 +2,8 @@
 
 Offline, configurable lottery ticket generator via CLI, written in **Rust**.
 
+![Generated ticket sample](docs/images/app_result.png)
+
 ## Architecture
 
 ```
