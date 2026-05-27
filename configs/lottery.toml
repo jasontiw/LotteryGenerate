@@ -1,0 +1,38 @@
+# ─── Mínimo activo ──────────────────────────────────────────
+# Solo from, to, numbers_per_ticket son obligatorios.
+# count se auto-deriva del rango. Todo lo demás tiene defaults.
+[lottery]
+from = 1
+to = 600
+numbers_per_ticket = 6
+
+[packages]
+count = 5
+
+[print]
+columns = 2
+rows = 8
+
+[template]
+file = "./src/templates/classic.html"
+
+# ─── Opcionales (descomentar para usar) ─────────────────────
+#
+# padding = 2                  # default: dígitos de `to`
+# count = 10                   # default: auto-derivado del rango
+#
+# tickets_per_package = 2      # default: deriva de total / packages.count
+#
+# [template]
+# file = "./src/templates/classic.html"
+#
+# [print]
+# page_size = "letter"         # default: "letter"
+# margin = 10                  # default: 10
+# gap = 5                      # default: 5
+#
+# [output]
+# csv = true                   # default: true
+# json = true                  # default: true
+# pdf = true                   # default: true
+# directory = "./output"       # default: "./output"

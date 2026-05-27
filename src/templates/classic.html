@@ -1,0 +1,141 @@
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Inter:wght@400;600&amp;display=swap');
+
+    .ticket {
+        width: 100%;
+        height: 24mm;
+        margin: 0;
+        padding: 2.5mm 4mm;
+        box-sizing: border-box;
+        background: linear-gradient(145deg, #ffffff 0%, #faf8f4 100%);
+        border: 1.5px solid #d4a843;
+        border-radius: 2mm;
+        position: relative;
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 0.5mm 1mm rgba(0, 0, 0, 0.05);
+    }
+
+    .ticket::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 1.2mm;
+        background: linear-gradient(180deg, #d4a843, #b8942e);
+        border-radius: 1mm 0 0 1mm;
+    }
+
+    .ticket::after {
+        content: '';
+        position: absolute;
+        right: -0.25mm;
+        top: 1mm;
+        bottom: 1mm;
+        width: 0.5mm;
+        background: repeating-linear-gradient(
+            to bottom,
+            transparent,
+            transparent 0.8mm,
+            #ccc 0.8mm,
+            #ccc 1.6mm
+        );
+    }
+
+    .ticket-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1mm;
+    }
+
+    .ticket-label {
+        font-size: 5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: #d4a843;
+    }
+
+    .ticket-numbers {
+        display: flex;
+        gap: 1.5mm;
+        justify-content: center;
+        align-items: center;
+        flex: 1;
+        margin: 0.5mm 0;
+    }
+
+    .ticket-ball {
+        width: 7mm;
+        height: 7mm;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: #fff;
+        font-family: 'Playfair Display', 'Georgia', serif;
+        font-size: 10px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0.5mm 1mm rgba(0, 0, 0, 0.2);
+        flex-shrink: 0;
+    }
+
+    .ticket-ball-gold {
+        background: linear-gradient(135deg, #d4a843 0%, #b8942e 100%);
+        color: #1a1a2e;
+    }
+
+    .ticket-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: auto;
+    }
+
+    .ticket-package {
+        font-size: 6px;
+        font-weight: 600;
+        color: #8b7355;
+        letter-spacing: 0.5px;
+    }
+
+    .ticket-id {
+        font-size: 4.5px;
+        color: #bbb;
+        font-family: 'Courier New', monospace;
+        max-width: 50%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ticket-diamond {
+        display: inline-block;
+        width: 2px;
+        height: 2px;
+        background: #d4a843;
+        transform: rotate(45deg);
+        margin: 0 3px;
+        vertical-align: middle;
+    }
+</style>
+<div class="ticket">
+    <div class="ticket-header">
+        <span class="ticket-label">My Lottery</span>
+        <span class="ticket-label">No<span class="ticket-diamond"></span>{{ ticket_id }}</span>
+    </div>
+    <div class="ticket-numbers">
+        {% for num in lottery_numbers %}
+        <div class="ticket-ball{% if loop.index == lottery_numbers | length %} ticket-ball-gold{% endif %}">{{ num }}</div>
+        {% endfor %}
+    </div>
+    <div class="ticket-footer">
+        <span class="ticket-package">{{ package }}</span>
+        <span class="ticket-id">{{ ticket_id }}</span>
+    </div>
+</div>

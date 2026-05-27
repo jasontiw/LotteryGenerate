@@ -1,0 +1,1 @@
+# Skill Registry\n\n## Available Skills\n\nThis registry tracks the skills available for use in this project.\n\n*No skills have been registered yet.*

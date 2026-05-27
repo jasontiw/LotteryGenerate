@@ -1,0 +1,25 @@
+# Rust build
+/target
+
+# Generated output (default + examples)
+output/
+src/output/
+
+# Debug / backup artifacts
+*_debug.rs
+*.bak
+*.backup
+*.orig
+*.debug
+
+# OS files
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
