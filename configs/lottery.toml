@@ -2,15 +2,15 @@
 # Solo from, to, numbers_per_ticket son obligatorios.
 # count se auto-deriva del rango. Todo lo demás tiene defaults.
 [lottery]
-from = 1
-to = 600
-numbers_per_ticket = 6
+from = 0
+to = 999
+numbers_per_ticket = 2
 
 [packages]
 count = 5
 
 [print]
-columns = 2
+columns = 1
 rows = 8
 
 [template]

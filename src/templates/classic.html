@@ -3,9 +3,9 @@
 
     .ticket {
         width: 100%;
-        height: 24mm;
+        height: 30mm;
         margin: 0;
-        padding: 2.5mm 4mm;
+        padding: 2mm 3mm;
         box-sizing: border-box;
         background: linear-gradient(145deg, #ffffff 0%, #faf8f4 100%);
         border: 1.5px solid #d4a843;
@@ -13,11 +13,12 @@
         position: relative;
         font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
         display: flex;
-        flex-direction: column;
+        gap: 2mm;
         overflow: hidden;
         box-shadow: 0 0.5mm 1mm rgba(0, 0, 0, 0.05);
     }
 
+    /* Gold accent bar on the left */
     .ticket::before {
         content: '';
         position: absolute;
@@ -29,27 +30,51 @@
         border-radius: 1mm 0 0 1mm;
     }
 
-    .ticket::after {
-        content: '';
-        position: absolute;
-        right: -0.25mm;
-        top: 1mm;
-        bottom: 1mm;
-        width: 0.5mm;
-        background: repeating-linear-gradient(
-            to bottom,
-            transparent,
-            transparent 0.8mm,
-            #ccc 0.8mm,
-            #ccc 1.6mm
-        );
+    /* ── Left column: buyer fields ── */
+    .ticket-fields {
+        flex: 0 0 28mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.5mm;
+        padding-left: 1.5mm;
+        border-right: 1px dashed #ddd;
+        padding-right: 2mm;
+    }
+
+    .field-row {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .field-label {
+        font-size: 5.5px;
+        font-weight: 600;
+        color: #8b7355;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .field-line {
+        border-bottom: 1.5px solid #ccc;
+        height: 3.5mm;
+        width: 100%;
+        margin-top: 0.5mm;
+    }
+
+    /* ── Right column: ticket content ── */
+    .ticket-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
     }
 
     .ticket-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 1mm;
+        margin-bottom: 0.5mm;
     }
 
     .ticket-label {
@@ -62,21 +87,21 @@
 
     .ticket-numbers {
         display: flex;
-        gap: 1.5mm;
+        gap: 1mm;
         justify-content: center;
         align-items: center;
         flex: 1;
-        margin: 0.5mm 0;
+        margin: 0.3mm 0;
     }
 
     .ticket-ball {
-        width: 7mm;
-        height: 7mm;
+        width: 6.5mm;
+        height: 6.5mm;
         border-radius: 50%;
         background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
         color: #fff;
         font-family: 'Playfair Display', 'Georgia', serif;
-        font-size: 10px;
+        font-size: 9px;
         font-weight: 700;
         display: flex;
         align-items: center;
@@ -98,7 +123,7 @@
     }
 
     .ticket-package {
-        font-size: 6px;
+        font-size: 5.5px;
         font-weight: 600;
         color: #8b7355;
         letter-spacing: 0.5px;
@@ -108,10 +133,6 @@
         font-size: 4.5px;
         color: #bbb;
         font-family: 'Courier New', monospace;
-        max-width: 50%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .ticket-diamond {
@@ -120,22 +141,34 @@
         height: 2px;
         background: #d4a843;
         transform: rotate(45deg);
-        margin: 0 3px;
+        margin: 0 2px;
         vertical-align: middle;
     }
 </style>
 <div class="ticket">
-    <div class="ticket-header">
-        <span class="ticket-label">My Lottery</span>
-        <span class="ticket-label">No<span class="ticket-diamond"></span>{{ ticket_id }}</span>
+    <div class="ticket-fields">
+        <div class="field-row">
+            <span class="field-label">Name</span>
+            <div class="field-line"></div>
+        </div>
+        <div class="field-row">
+            <span class="field-label">Phone</span>
+            <div class="field-line"></div>
+        </div>
     </div>
-    <div class="ticket-numbers">
-        {% for num in lottery_numbers %}
-        <div class="ticket-ball{% if loop.index == lottery_numbers | length %} ticket-ball-gold{% endif %}">{{ num }}</div>
-        {% endfor %}
-    </div>
-    <div class="ticket-footer">
-        <span class="ticket-package">{{ package }}</span>
-        <span class="ticket-id">{{ ticket_id }}</span>
+    <div class="ticket-content">
+        <div class="ticket-header">
+            <span class="ticket-label">My Lottery</span>
+            <span class="ticket-label">No<span class="ticket-diamond"></span>{{ ticket_id }}</span>
+        </div>
+        <div class="ticket-numbers">
+            {% for num in lottery_numbers %}
+            <div class="ticket-ball{% if loop.index == lottery_numbers | length %} ticket-ball-gold{% endif %}">{{ num }}</div>
+            {% endfor %}
+        </div>
+        <div class="ticket-footer">
+            <span class="ticket-package">{{ package }}</span>
+            <span class="ticket-id">{{ ticket_id }}</span>
+        </div>
     </div>
 </div>
