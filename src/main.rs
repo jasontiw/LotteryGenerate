@@ -210,8 +210,9 @@ async fn generate_tickets(config_path: &PathBuf) -> Result<(), Box<dyn std::erro
     if config.output.pdf {
         println!("Generating PDF...");
         let pdf_path = config.output.directory.join("tickets.pdf");
+        let css = template_engine.get_css();
         pdf_engine
-            .generate_pdf(&ticket_fragments, &pdf_path)
+            .generate_pdf(&ticket_fragments, css, &pdf_path)
             .await?;
         println!("PDF generation completed: {}", pdf_path.display());
     }

@@ -1,174 +1,305 @@
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Inter:wght@400;600&amp;display=swap');
-
-    .ticket {
-        width: 100%;
-        height: 30mm;
-        margin: 0;
-        padding: 2mm 3mm;
+    * {
         box-sizing: border-box;
-        background: linear-gradient(145deg, #ffffff 0%, #faf8f4 100%);
-        border: 1.5px solid #d4a843;
-        border-radius: 2mm;
-        position: relative;
-        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-        display: flex;
-        gap: 2mm;
-        overflow: hidden;
-        box-shadow: 0 0.5mm 1mm rgba(0, 0, 0, 0.05);
     }
 
-    /* Gold accent bar on the left */
-    .ticket::before {
+    .raffle-ticket {
+        width: 100%;
+        height: 44mm;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        background: linear-gradient(145deg, #fefefe, #f5f0e8);
+        border-radius: 2.5mm;
+        border: 2px solid #171717;
+        box-shadow:
+            0 0.5mm 1.5mm rgba(0, 0, 0, .1),
+            inset 0 0 0 .7mm #d4af37;
+        font-family: 'Georgia', 'Times New Roman', serif;
+    }
+
+    /* Decorative top line */
+    .raffle-ticket::before {
         content: '';
         position: absolute;
-        left: 0;
         top: 0;
-        bottom: 0;
-        width: 1.2mm;
-        background: linear-gradient(180deg, #d4a843, #b8942e);
-        border-radius: 1mm 0 0 1mm;
+        left: 0;
+        right: 0;
+        height: 2mm;
+        background: linear-gradient(90deg, #111, #d4af37, #111);
+        z-index: 1;
     }
 
-    /* ── Left column: buyer fields ── */
-    .ticket-fields {
-        flex: 0 0 28mm;
+    /* ── LEFT SIDE: vertical buyer columns ── */
+    .ticket-side {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         justify-content: center;
-        gap: 1.5mm;
-        padding-left: 1.5mm;
-        border-right: 1px dashed #ddd;
-        padding-right: 2mm;
+        align-items: stretch;
+        gap: 0;
+        padding: 4mm 0 3mm;
+        background: rgba(255, 255, 255, .5);
+        border-right: 1.2px dashed rgba(0, 0, 0, .25);
+        flex-shrink: 0;
     }
 
-    .field-row {
+    .field-group {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: .3mm;
+        padding: 0 1.5mm;
+        flex: 1;
+        min-width: 7mm;
+    }
+
+    .field-group + .field-group {
+        border-left: 1px dashed rgba(0, 0, 0, .12);
     }
 
     .field-label {
-        font-size: 5.5px;
-        font-weight: 600;
-        color: #8b7355;
+        font-size: 4px;
+        font-weight: 700;
+        color: #555;
         text-transform: uppercase;
-        letter-spacing: 0.3px;
+        letter-spacing: 0;
+        line-height: 1;
+    }
+
+    .field-sample {
+        font-size: 3.2px;
+        font-weight: 400;
+        color: #ccc;
+        line-height: 1;
     }
 
     .field-line {
-        border-bottom: 1.5px solid #ccc;
-        height: 3.5mm;
-        width: 100%;
-        margin-top: 0.5mm;
+        width: 1px;
+        height: 10mm;
+        background: #444;
     }
 
-    /* ── Right column: ticket content ── */
-    .ticket-content {
+    /* ── MAIN CONTENT ── */
+    .ticket-main {
         flex: 1;
         display: flex;
         flex-direction: column;
-        min-width: 0;
+        padding: 2.5mm 3mm 1mm;
+        position: relative;
     }
 
     .ticket-header {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-        margin-bottom: 0.5mm;
-    }
-
-    .ticket-label {
-        font-size: 5px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1.2px;
-        color: #d4a843;
-    }
-
-    .ticket-numbers {
-        display: flex;
-        gap: 1mm;
-        justify-content: center;
-        align-items: center;
-        flex: 1;
-        margin: 0.3mm 0;
-    }
-
-    .ticket-ball {
-        width: 6.5mm;
-        height: 6.5mm;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-        color: #fff;
-        font-family: 'Playfair Display', 'Georgia', serif;
-        font-size: 9px;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 0.5mm 1mm rgba(0, 0, 0, 0.2);
-        flex-shrink: 0;
-    }
-
-    .ticket-ball-gold {
-        background: linear-gradient(135deg, #d4a843 0%, #b8942e 100%);
-        color: #1a1a2e;
-    }
-
-    .ticket-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        margin-top: auto;
-    }
-
-    .ticket-package {
-        font-size: 5.5px;
-        font-weight: 600;
-        color: #8b7355;
-        letter-spacing: 0.5px;
+        align-items: flex-start;
+        position: absolute;
+        top: 2.5mm;
+        left: 3mm;
+        right: 3mm;
     }
 
     .ticket-id {
-        font-size: 4.5px;
-        color: #bbb;
-        font-family: 'Courier New', monospace;
+        font-size: 4px;
+        font-weight: 700;
+        color: #888;
+        letter-spacing: .8px;
     }
 
-    .ticket-diamond {
-        display: inline-block;
-        width: 2px;
-        height: 2px;
-        background: #d4a843;
-        transform: rotate(45deg);
-        margin: 0 2px;
-        vertical-align: middle;
+    .ticket-package {
+        font-size: 4px;
+        font-weight: 700;
+        color: #888;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+    }
+
+    /* Price tag */
+    .price-box {
+        position: absolute;
+        right: 0;
+        top: 6mm;
+        background: #111;
+        color: #fff;
+        padding: 1.5mm 3.5mm 1.5mm 3mm;
+        border-radius: 1.5mm 0 0 1.5mm;
+        text-align: center;
+        box-shadow: 0 .3mm .8mm rgba(0,0,0,.15);
+    }
+
+    .price-title {
+        font-size: 3.8px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        opacity: .85;
+    }
+
+    .price-value {
+        font-size: 7px;
+        font-weight: 900;
+        line-height: 1;
+        margin-top: .3mm;
+        color: #d4af37;
+    }
+
+    .raffle-title {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 13px;
+        font-weight: 900;
+        color: #111;
+        line-height: .95;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+        margin-top: 2mm;
+    }
+
+    .raffle-subtitle {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 5.5px;
+        font-weight: 800;
+        color: #111;
+        margin-top: .5mm;
+        text-transform: uppercase;
+    }
+
+    .raffle-subtitle span {
+        color: #c99700;
+    }
+
+    .raffle-description {
+        margin-top: .5mm;
+        font-size: 4px;
+        line-height: 1.3;
+        font-weight: 600;
+        color: #2c2c2c;
+        text-transform: uppercase;
+    }
+
+    .numbers-wrapper {
+        display: flex;
+        gap: 1.5mm;
+        margin-top: auto;
+        align-items: center;
+        padding-bottom: 1.5mm;
+    }
+
+    .ticket-number {
+        width: 8mm;
+        height: 8mm;
+        border-radius: 1.5mm;
+        background: linear-gradient(145deg, #ffffff, #ececec);
+        border: 1.2px solid #1c1c1c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 9px;
+        font-weight: 900;
+        color: #111;
+        box-shadow:
+            inset 0 1px 2px rgba(255,255,255,.8),
+            0 .5mm 1mm rgba(0,0,0,.1);
+    }
+
+    .ticket-number.gold {
+        background: linear-gradient(145deg, #e3c15c, #bf8d13);
+        color: #fff;
+        border-color: #7a5a00;
+    }
+
+    .ticket-footer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 4.5mm;
+        background: #111;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 3mm;
+        color: #fff;
+        font-size: 3.8px;
+    }
+
+    .footer-text {
+        font-weight: 600;
+        letter-spacing: .2px;
+    }
+
+    .footer-phone {
+        color: #d4af37;
+        font-weight: 700;
+    }
+
+    .watermark {
+        position: absolute;
+        right: 5mm;
+        bottom: 5.5mm;
+        font-size: 24px;
+        font-weight: 900;
+        color: rgba(0, 0, 0, .035);
+        transform: rotate(-15deg);
+        pointer-events: none;
+        font-family: 'Segoe UI', Arial, sans-serif;
     }
 </style>
-<div class="ticket">
-    <div class="ticket-fields">
-        <div class="field-row">
+
+<div class="raffle-ticket">
+
+    <div class="ticket-side">
+        <div class="field-group">
+            <div class="field-line"></div>
             <span class="field-label">Name</span>
-            <div class="field-line"></div>
         </div>
-        <div class="field-row">
-            <span class="field-label">Phone</span>
+        <div class="field-group">
             <div class="field-line"></div>
+            <span class="field-label">Phone</span>
+        </div>
+        <div class="field-group">
+            <div class="field-line"></div>
+            <span class="field-label">Amount</span>
         </div>
     </div>
-    <div class="ticket-content">
+
+    <div class="ticket-main">
+
         <div class="ticket-header">
-            <span class="ticket-label">My Lottery</span>
-            <span class="ticket-label">No<span class="ticket-diamond"></span>{{ ticket_id }}</span>
+            <span class="ticket-id">#{{ ticket_id | default(value="001") }}</span>
+            <span class="ticket-package">{{ package | default(value="PKG-001") }}</span>
         </div>
-        <div class="ticket-numbers">
+
+        <div class="price-box">
+            <div class="price-title">Value</div>
+            <div class="price-value">$10K</div>
+        </div>
+
+        <div class="raffle-title">Grand Draw</div>
+
+        <div class="raffle-subtitle">
+            Prize: <span>$500,000 Cash</span>
+        </div>
+
+        <div class="raffle-description">
+            Play with the last digits of the national lottery &bull; 4 chances to win
+        </div>
+
+        <div class="numbers-wrapper">
             {% for num in lottery_numbers %}
-            <div class="ticket-ball{% if loop.index == lottery_numbers | length %} ticket-ball-gold{% endif %}">{{ num }}</div>
+            <div class="ticket-number {% if loop.last %}gold{% endif %}">{{ num }}</div>
             {% endfor %}
         </div>
+
+        <div class="watermark">DRAW</div>
+
         <div class="ticket-footer">
-            <span class="ticket-package">{{ package }}</span>
-            <span class="ticket-id">{{ ticket_id }}</span>
+            <span class="footer-text">Organizer: JasonTiw</span>
+            <span class="footer-text footer-phone">Phone: +573146271144</span>
         </div>
+
     </div>
+
 </div>

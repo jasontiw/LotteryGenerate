@@ -9,6 +9,7 @@ pub struct PdfEngine {
     rows: u32,
     margin: f64,
     gap: f64,
+    timeout_seconds: u64,
 }
 
 impl PdfEngine {
@@ -19,11 +20,13 @@ impl PdfEngine {
             rows,
             margin,
             gap,
+            timeout_seconds: 120, // generous default for large ticket counts
         }
     }
 
     /// Build a complete HTML page with tickets paginated into groups of `columns × rows`.
-    fn build_page_html(&self, ticket_fragments: &[String]) -> String {
+    /// The CSS is injected once in the `<head>` — not repeated per ticket.
+    fn build_page_html(&self, ticket_fragments: &[String], css: &str) -> String {
         let per_page = self.tickets_per_page() as usize;
         let mut pages_html = String::new();
 
@@ -57,6 +60,9 @@ impl PdfEngine {
             page-break-after: avoid;
         }}
     </style>
+    <style>
+{css}
+    </style>
 </head>
 <body>
     {pages}
@@ -66,14 +72,18 @@ impl PdfEngine {
             cols = self.columns,
             rows = self.rows,
             gap = self.gap,
-            pages = pages_html
+            pages = pages_html,
+            css = css
         )
     }
 
-    /// Generate a PDF with multiple tickets per page
+    /// Generate a PDF with multiple tickets per page.
+    /// `ticket_fragments` are individual ticket HTML (without `<style>` blocks).
+    /// `css` is the shared stylesheet injected once in the page `<head>`.
     pub async fn generate_pdf(
         &self,
         ticket_fragments: &[String],
+        css: &str,
         output_path: &Path,
     ) -> Result<(), Box<dyn std::error::Error>> {
         let page_size_enum = match self.page_size.to_lowercase().as_str() {
@@ -82,14 +92,15 @@ impl PdfEngine {
             _ => PageSize::Letter, // Default to letter
         };
 
-        // Build complete page HTML with grid layout
-        let page_html = self.build_page_html(ticket_fragments);
+        // Build complete page HTML with grid layout + shared CSS
+        let page_html = self.build_page_html(ticket_fragments, css);
 
         // Generate PDF from the complete page
         let pdf = PdfBuilder::new()
             .html(&page_html)
             .page_size(page_size_enum)
             .margin_all(0.0) // Margins are handled by CSS
+            .timeout(self.timeout_seconds)
             .build()
             .await?;
 

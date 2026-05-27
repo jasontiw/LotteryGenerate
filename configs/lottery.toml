@@ -10,15 +10,15 @@ numbers_per_ticket = 2
 count = 5
 
 [print]
-columns = 1
-rows = 8
+columns = 2
+rows = 5
 
 [template]
 file = "./src/templates/classic.html"
 
 # ─── Opcionales (descomentar para usar) ─────────────────────
 #
-# padding = 2                  # default: dígitos de `to`
+# padding = 2                  # default: dígitos de 	o
 # count = 10                   # default: auto-derivado del rango
 #
 # tickets_per_package = 2      # default: deriva de total / packages.count
